@@ -10,7 +10,7 @@ import {
 }
 
 options(
-  link: {
-    "js": { "exports": [ "answer", "framed", "conversation" ], "format": "esm" },
-  },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

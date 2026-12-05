@@ -34,6 +34,7 @@ let table : @moonjrpc.Methods = playground()
 
 ///|
 /// `Methods::body`: the answer, or an empty string when there is nothing to send.
+#export_name("answer")
 pub fn answer(text : String, batch : Bool) -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     table.body(text, batch~).unwrap_or("")
@@ -42,6 +43,7 @@ pub fn answer(text : String, batch : Bool) -> @js_async.Promise[String] {
 
 ///|
 /// The bytes `lines` or `content_length` puts on the wire for `text`.
+#export_name("framed")
 pub fn framed(kind : String, text : String) -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     let (reads, writes) = @io.pipe()
@@ -276,6 +278,7 @@ async fn timed_out(pair : Pair) -> Unit {
 
 ///|
 /// One conversation between two real peers, as a JSON array of what each side wrote and what it did.
+#export_name("conversation")
 pub fn conversation(name : String) -> @js_async.Promise[String] {
   @js_async.Promise::from_async(async fn() {
     let pair = Pair::new()

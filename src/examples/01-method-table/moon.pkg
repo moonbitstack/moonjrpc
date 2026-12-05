@@ -3,7 +3,6 @@ supported_targets = "+native"
 
 import {
   "moonbitstack/moonjrpc",
-  "moonbitlang/async",
 }
 
 pkgtype(kind: "executable")
