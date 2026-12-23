@@ -1,6 +1,6 @@
 name = "moonbitstack/moonjrpc"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -22,7 +22,9 @@ keywords = [
   "lsp",
   "mcp",
   "acp",
-  "moonbit",
+  "vscode-jsonrpc",
+  "jsonrpsee",
+  "openrpc",
 ]
 
 description = "JSON-RPC 2.0 for MoonBit: messages, a method table, two-way calls and framing."
