@@ -1,6 +1,6 @@
 name = "moonbitstack/moonjrpc"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -33,5 +33,5 @@ source = "src"
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonjson@0.5.5",
+  "moonbitstack/moonjson@0.6.1",
 }
