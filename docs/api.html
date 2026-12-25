@@ -49,7 +49,7 @@
   </nav>
   <article class="article">
     <h1>API</h1>
-    <p>Version 0.3.1. Every public type, function and value, from the sources.</p>
+    <p>Version 0.3.2. Every public type, function and value, from the sources.</p>
 <h2 id="moonjrpc-top">moonjrpc</h2>
 <p>Messages and the method table. No I/O.</p>
 <section class="item" id="moonjrpc-failed">
@@ -130,6 +130,36 @@
 <h3><span class="kind">fn</span><a href="#moonjrpc-methods-notice">Methods::notice</a></h3>
 <pre><code class="mbt">pub fn Methods::notice(self : Methods, name : String, run : async (Json?) -&gt; Unit) -&gt; Unit</code></pre>
 <p>Run <code>run</code> for each notice named <code>name</code>. Nothing goes back.</p>
+</section>
+<section class="item" id="moonjrpc-methods-has_call">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methods-has_call">Methods::has_call</a></h3>
+<pre><code class="mbt">pub fn Methods::has_call(self : Methods, name : String) -&gt; Bool</code></pre>
+<p>Whether a request handler named <code>name</code> is registered.</p>
+</section>
+<section class="item" id="moonjrpc-methods-has_notice">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methods-has_notice">Methods::has_notice</a></h3>
+<pre><code class="mbt">pub fn Methods::has_notice(self : Methods, name : String) -&gt; Bool</code></pre>
+<p>Whether a notification handler named <code>name</code> is registered.</p>
+</section>
+<section class="item" id="moonjrpc-methods-call_names">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methods-call_names">Methods::call_names</a></h3>
+<pre><code class="mbt">pub fn Methods::call_names(self : Methods) -&gt; Array[String]</code></pre>
+<p>Registered request method names in sorted deterministic order.</p>
+</section>
+<section class="item" id="moonjrpc-methods-notice_names">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methods-notice_names">Methods::notice_names</a></h3>
+<pre><code class="mbt">pub fn Methods::notice_names(self : Methods) -&gt; Array[String]</code></pre>
+<p>Registered notification method names in sorted deterministic order.</p>
+</section>
+<section class="item" id="moonjrpc-methods-remove">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methods-remove">Methods::remove</a></h3>
+<pre><code class="mbt">pub fn Methods::remove(self : Methods, name : String) -&gt; Bool</code></pre>
+<p>Remove any registered request and/or notification handler named <code>name</code>. Returns <code>true</code> if at least one handler was removed.</p>
+</section>
+<section class="item" id="moonjrpc-methods-merge">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methods-merge">Methods::merge</a></h3>
+<pre><code class="mbt">pub fn Methods::merge(self : Methods, other : Methods) -&gt; Unit</code></pre>
+<p>Copy all request and notification handlers from <code>other</code> into <code>self</code> (<code>other</code> wins on duplicate method names).</p>
 </section>
 <section class="item" id="moonjrpc-methods-typed">
 <h3><span class="kind">fn</span><a href="#moonjrpc-methods-typed">Methods::typed</a></h3>

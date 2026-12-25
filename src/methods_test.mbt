@@ -224,3 +224,36 @@ async test "typed with the parameters left out is -32602, not an empty list" {
   }
   assert_eq(code, -32602)
 }
+
+///|
+async test "Methods introspection, removal, and merge composition" {
+  let base = @moonjrpc.Methods::new()
+  base.call("z.ping", _ => Json::string("pong"))
+  base.call("a.echo", p => p.unwrap_or(Json::null()))
+  base.notice("log.info", _ => ())
+  assert_true(base.has_call("a.echo"))
+  assert_true(!base.has_call("missing"))
+  assert_true(base.has_notice("log.info"))
+  assert_eq(base.call_names(), ["a.echo", "z.ping"])
+  assert_eq(base.notice_names(), ["log.info"])
+
+  let ext = @moonjrpc.Methods::new()
+  ext.call("z.ping", _ => Json::string("override"))
+  ext.call("b.add", _ => Json::number(42.0))
+  ext.notice("log.warn", _ => ())
+  base.merge(ext)
+  assert_eq(base.call_names(), ["a.echo", "b.add", "z.ping"])
+  assert_eq(base.notice_names(), ["log.info", "log.warn"])
+  let ans = base.answer(
+    Call(id=@moonjrpc.Id::int(1L), name="z.ping", params=None),
+  )
+  assert_eq(
+    ans,
+    Some(Reply(id=@moonjrpc.Id::int(1L), result=Json::string("override"))),
+  )
+
+  assert_true(base.remove("b.add"))
+  assert_true(!base.remove("b.add"))
+  assert_true(!base.has_call("b.add"))
+  assert_eq(base.call_names(), ["a.echo", "z.ping"])
+}

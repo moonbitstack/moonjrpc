@@ -36,6 +36,59 @@ pub fn Methods::notice(
 }
 
 ///|
+/// Whether a request handler named `name` is registered.
+pub fn Methods::has_call(self : Methods, name : String) -> Bool {
+  self.calls.contains(name)
+}
+
+///|
+/// Whether a notification handler named `name` is registered.
+pub fn Methods::has_notice(self : Methods, name : String) -> Bool {
+  self.notices.contains(name)
+}
+
+///|
+/// Registered request method names in sorted deterministic order.
+pub fn Methods::call_names(self : Methods) -> Array[String] {
+  let out : Array[String] = []
+  self.calls.each(fn(k, _) { out.push(k) })
+  out.sort_by(fn(a, b) { a.lexical_compare(b) })
+  out
+}
+
+///|
+/// Registered notification method names in sorted deterministic order.
+pub fn Methods::notice_names(self : Methods) -> Array[String] {
+  let out : Array[String] = []
+  self.notices.each(fn(k, _) { out.push(k) })
+  out.sort_by(fn(a, b) { a.lexical_compare(b) })
+  out
+}
+
+///|
+/// Remove any registered request and/or notification handler named `name`.
+/// Returns `true` if at least one handler was removed.
+pub fn Methods::remove(self : Methods, name : String) -> Bool {
+  let had_call = self.calls.contains(name)
+  let had_notice = self.notices.contains(name)
+  if had_call {
+    self.calls.remove(name)
+  }
+  if had_notice {
+    self.notices.remove(name)
+  }
+  had_call || had_notice
+}
+
+///|
+/// Copy all request and notification handlers from `other` into `self`
+/// (`other` wins on duplicate method names).
+pub fn Methods::merge(self : Methods, other : Methods) -> Unit {
+  other.calls.each(fn(k, v) { self.calls[k] = v })
+  other.notices.each(fn(k, v) { self.notices[k] = v })
+}
+
+///|
 /// A call whose parameters and result go through `FromJson` and `ToJson`. Parameters that do not
 /// decode are -32602, with the decoder's reason as the error's `data`.
 pub fn[P : @json.FromJson, R : ToJson] Methods::typed(

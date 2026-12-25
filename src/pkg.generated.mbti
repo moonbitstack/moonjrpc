@@ -80,8 +80,14 @@ type Methods
 pub async fn Methods::answer(Self, Message) -> Message?
 pub async fn Methods::body(Self, StringView, batch? : Bool) -> String?
 pub fn Methods::call(Self, String, async (@json.Json?) -> @json.Json) -> Unit
+pub fn Methods::call_names(Self) -> Array[String]
+pub fn Methods::has_call(Self, String) -> Bool
+pub fn Methods::has_notice(Self, String) -> Bool
+pub fn Methods::merge(Self, Self) -> Unit
 pub fn Methods::new(on_error? : (String, Error) -> Unit) -> Self
 pub fn Methods::notice(Self, String, async (@json.Json?) -> Unit) -> Unit
+pub fn Methods::notice_names(Self) -> Array[String]
+pub fn Methods::remove(Self, String) -> Bool
 pub fn[P : @json.FromJson, R : @json.ToJson] Methods::typed(Self, String, async (P) -> R) -> Unit
 
 // Type aliases
