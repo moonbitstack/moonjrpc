@@ -29,6 +29,7 @@ options(
   targets: {
     "frames_test.mbt": [ "native", "wasm", "js" ],
     "guide_test.mbt": [ "native", "wasm", "js" ],
+    "packet_test.mbt": [ "native", "wasm", "js" ],
     "peer_test.mbt": [ "native", "wasm", "js" ],
   },
 )

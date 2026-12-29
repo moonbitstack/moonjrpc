@@ -4,10 +4,30 @@ package "moonbitstack/moonjrpc"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn chain(Array[Middleware], &Handler) -> &Handler
+
+pub let default_max_batch_size : Int32
+
+pub let default_max_frame_bytes : Int32
+
+pub let default_max_in_flight_inbound : Int32
+
+pub let default_max_in_flight_outbound : Int32
+
+pub let default_timeout_ms : Int32
+
+pub fn encode_frame(StringView, mode? : FrameMode, content_type? : String) -> Bytes
+
+pub fn error_class_of_code(Int32) -> @moonward.ErrorClass
+
 pub fn[T] fail(Int32, String, data? : @json.Json) -> T raise Failed
+
+pub fn fn_handler(async (RequestCtx, @json.Json?) -> @json.Json) -> &Handler
 
 pub let internal_error : Int32
 
@@ -17,7 +37,33 @@ pub let invalid_request : Int32
 
 pub let method_not_found : Int32
 
+pub fn noop_caller() -> &Caller
+
+pub fn parse_content_length(StringView) -> Int64 raise Failed
+
 pub let parse_error : Int32
+
+pub fn parse_progress(Message, method_name? : String) -> ProgressEvent?
+
+pub fn progress_notice(ProgressToken, @json.Json, method_name? : String) -> Message
+
+pub fn progress_token_of(@json.Json) -> ProgressToken?
+
+pub fn render_stub(String, Array[StubSpec]) -> String
+
+pub let request_cancelled : Int32
+
+pub let server_busy : Int32
+
+pub fn with_auth((RequestCtx) -> Bool, code? : Int32, message? : String) -> Middleware
+
+pub fn with_bulkhead(Int32, on_reject? : (RequestCtx) -> Unit) -> Middleware
+
+pub fn with_hook(clock? : () -> Int64, on_start? : (RequestCtx) -> Unit, on_finish? : (RequestCtx, Int64, Error?) -> Unit) -> Middleware
+
+pub fn with_recover(on_error? : (String, Error) -> Unit) -> Middleware
+
+pub fn with_timeout(Int32, clock~ : () -> Int64) -> Middleware
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -29,10 +75,79 @@ pub(all) suberror Failed {
   Malformed(String)
 }
 pub fn Failed::equal(Self, Self) -> Bool
+pub fn Failed::error_class(Self) -> @moonward.ErrorClass
 pub fn Failed::not_equal(Self, Self) -> Bool
 pub fn Failed::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Failed
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Backpressure {
+  DropOldest
+  DropNewest
+}
+pub fn Backpressure::equal(Self, Self) -> Bool
+pub fn Backpressure::not_equal(Self, Self) -> Bool
+pub fn Backpressure::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CancelDialect {
+  method_name : String
+  id_field : String
+  reason_field : String?
+  error_code : Int32
+}
+pub fn CancelDialect::acp() -> Self
+pub fn CancelDialect::cancel_message(Self, Id, reason? : String) -> Message
+pub fn CancelDialect::custom(String, id_field? : String, reason_field? : String, error_code? : Int32) -> Self
+pub fn CancelDialect::equal(Self, Self) -> Bool
+pub fn CancelDialect::failure(Self, reason? : String) -> Failure
+pub fn CancelDialect::lsp() -> Self
+pub fn CancelDialect::match_cancel(Self, Message) -> (Id, String?)?
+pub fn CancelDialect::mcp() -> Self
+pub fn CancelDialect::not_equal(Self, Self) -> Bool
+pub fn CancelDialect::to_repr(Self) -> @debug.Repr
+
+pub struct CancelToken {
+  mut cancelled : Bool
+  mut reason : String?
+  hooks : Array[() -> Unit]
+}
+pub fn CancelToken::cancel(Self, reason? : String) -> Unit
+pub fn CancelToken::check(Self, code? : Int32) -> Unit raise Failed
+pub fn CancelToken::is_cancelled(Self) -> Bool
+pub fn CancelToken::new() -> Self
+pub fn CancelToken::on_cancel(Self, () -> Unit) -> Unit
+pub fn CancelToken::reason(Self) -> String?
+
+pub struct Deframer {
+  mode : FrameMode
+  limit : Int32
+  mut store : FixedArray[Byte]
+  mut start : Int32
+  mut stop : Int32
+  mut searched : Int32
+  mut body_len : Int32?
+}
+pub fn Deframer::buffered(Self) -> Int32
+pub fn Deframer::finish(Self) -> Array[String] raise Failed
+pub fn Deframer::new(mode? : FrameMode, limit? : Int32) -> Self
+pub fn Deframer::push(Self, BytesView) -> Array[String] raise Failed
+pub fn Deframer::reset(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ErrorSpec {
+  code : Int32
+  message : String
+  data : @json.Json?
+}
+pub fn ErrorSpec::equal(Self, Self) -> Bool
+pub fn ErrorSpec::new(Int32, String, data? : @json.Json) -> Self
+pub fn ErrorSpec::not_equal(Self, Self) -> Bool
+pub fn ErrorSpec::to_json(Self) -> @json.Json
+pub fn ErrorSpec::to_repr(Self) -> @debug.Repr
+pub impl @json.ToJson for ErrorSpec
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Failure {
   code : Int32
@@ -44,6 +159,16 @@ pub fn Failure::not_equal(Self, Self) -> Bool
 pub fn Failure::to_json(Self) -> @json.Json
 pub fn Failure::to_repr(Self) -> @debug.Repr
 pub impl @json.ToJson for Failure
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FrameMode {
+  ContentLength
+  Ndjson
+  Packet
+}
+pub fn FrameMode::equal(Self, Self) -> Bool
+pub fn FrameMode::not_equal(Self, Self) -> Bool
+pub fn FrameMode::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Id {
@@ -58,6 +183,27 @@ pub fn Id::not_equal(Self, Self) -> Bool
 pub fn Id::to_json(Self) -> @json.Json
 pub fn Id::to_repr(Self) -> @debug.Repr
 pub impl @json.ToJson for Id
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_frame_bytes : Int32
+  max_batch_size : Int32
+  max_in_flight_inbound : Int32
+  max_in_flight_outbound : Int32
+  timeout_ms : Int32?
+  allow_batch : Bool
+}
+pub fn Limits::default() -> Self
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::merge_into(Self, Self, @moonknob.Merge, String) -> Self
+pub fn Limits::new(max_frame_bytes? : Int32, max_batch_size? : Int32, max_in_flight_inbound? : Int32, max_in_flight_outbound? : Int32, timeout_ms? : Int32?, allow_batch? : Bool) -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Limits::resolve(config? : Self, max_frame_bytes? : Int32, max_batch_size? : Int32, max_in_flight_inbound? : Int32, max_in_flight_outbound? : Int32, timeout_ms? : Int32?, allow_batch? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn Limits::strict() -> Self
+pub fn Limits::to_repr(Self) -> @debug.Repr
+pub impl Default for Limits
+pub impl @moonknob.Mergeable for Limits
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Message {
@@ -76,6 +222,21 @@ pub fn Message::unreadable() -> Self
 pub impl @json.FromJson for Message
 pub impl @json.ToJson for Message
 
+#derive(Eq, @debug.Debug)
+pub(all) struct MethodSpec {
+  name : String
+  summary : String?
+  params : Array[(String, @json.Json)]
+  result : @json.Json?
+  errors : Array[ErrorSpec]
+}
+pub fn MethodSpec::equal(Self, Self) -> Bool
+pub fn MethodSpec::new(String, summary? : String, params? : Array[(String, @json.Json)], result? : @json.Json, errors? : Array[ErrorSpec]) -> Self
+pub fn MethodSpec::not_equal(Self, Self) -> Bool
+pub fn MethodSpec::to_json(Self) -> @json.Json
+pub fn MethodSpec::to_repr(Self) -> @debug.Repr
+pub impl @json.ToJson for MethodSpec
+
 type Methods
 pub async fn Methods::answer(Self, Message) -> Message?
 pub async fn Methods::body(Self, StringView, batch? : Bool) -> String?
@@ -90,6 +251,191 @@ pub fn Methods::notice_names(Self) -> Array[String]
 pub fn Methods::remove(Self, String) -> Bool
 pub fn[P : @json.FromJson, R : @json.ToJson] Methods::typed(Self, String, async (P) -> R) -> Unit
 
+pub(all) struct Middleware {
+  wrap : (&Handler) -> &Handler
+}
+pub fn Middleware::new((&Handler) -> &Handler) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProgressEvent {
+  token : ProgressToken
+  value : @json.Json
+}
+pub fn ProgressEvent::equal(Self, Self) -> Bool
+pub fn ProgressEvent::not_equal(Self, Self) -> Bool
+pub fn ProgressEvent::to_repr(Self) -> @debug.Repr
+
+pub struct ProgressHub {
+  listeners : Map[String, (@json.Json) -> Unit]
+}
+pub fn ProgressHub::dispatch(Self, ProgressEvent) -> Bool
+pub fn ProgressHub::new() -> Self
+pub fn ProgressHub::unwatch(Self, ProgressToken) -> Unit
+pub fn ProgressHub::watch(Self, ProgressToken, (@json.Json) -> Unit) -> Unit
+
+pub struct ProgressSender {
+  token : ProgressToken?
+  emit : (ProgressToken, @json.Json) -> Unit
+}
+pub fn ProgressSender::is_active(Self) -> Bool
+pub fn ProgressSender::new(ProgressToken, (ProgressToken, @json.Json) -> Unit) -> Self
+pub fn ProgressSender::noop() -> Self
+pub fn ProgressSender::send(Self, @json.Json) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProgressToken {
+  Num(Int64)
+  Text(String)
+}
+pub fn ProgressToken::equal(Self, Self) -> Bool
+pub fn ProgressToken::key(Self) -> String
+pub fn ProgressToken::not_equal(Self, Self) -> Bool
+pub fn ProgressToken::to_json(Self) -> @json.Json
+pub fn ProgressToken::to_repr(Self) -> @debug.Repr
+pub impl @json.ToJson for ProgressToken
+
+pub struct RequestCtx {
+  id : Id
+  name : String
+  cancel : CancelToken
+  progress : ProgressSender
+  caller : &Caller
+  meta : Map[String, @json.Json]
+}
+pub fn RequestCtx::check_cancelled(Self) -> Unit raise Failed
+pub fn RequestCtx::get_caller(Self) -> &Caller
+pub fn RequestCtx::new(Id, String, cancel? : CancelToken, progress? : ProgressSender, caller? : &Caller, meta? : Map[String, @json.Json]) -> Self
+pub fn RequestCtx::report_progress(Self, @json.Json) -> Unit
+
+pub struct Router {
+  calls : Map[String, &Handler]
+  notices : Map[String, async (@json.Json?) -> Unit]
+  middlewares : Array[Middleware]
+  on_error : ((String, Error) -> Unit)?
+}
+pub async fn Router::answer(Self, Message, make_ctx? : (Id, String) -> RequestCtx) -> Message?
+pub async fn Router::body(Self, StringView, limits? : Limits, make_ctx? : (Id, String) -> RequestCtx) -> String?
+pub fn Router::call(Self, String, async (RequestCtx, @json.Json?) -> @json.Json) -> Unit
+pub fn Router::call_names(Self) -> Array[String]
+pub fn Router::describe(Self, ServiceInfo, specs? : Map[String, MethodSpec]) -> ServiceDoc
+pub async fn Router::dispatch(Self, RequestCtx, @json.Json?) -> @json.Json
+pub fn Router::from_methods(Methods) -> Self
+pub fn Router::handle(Self, String, &Handler) -> Unit
+pub fn Router::has_call(Self, String) -> Bool
+pub fn Router::has_notice(Self, String) -> Bool
+pub fn Router::merge(Self, Self) -> Unit
+pub fn Router::nest(Self, String, Self) -> Unit
+pub fn Router::new(on_error? : (String, Error) -> Unit) -> Self
+pub fn Router::notice(Self, String, async (@json.Json?) -> Unit) -> Unit
+pub fn Router::notice_names(Self) -> Array[String]
+pub fn Router::remove(Self, String) -> Bool
+pub fn Router::to_methods(Self) -> Methods
+pub fn[P : @json.FromJson, R : @json.ToJson] Router::typed(Self, String, async (RequestCtx, P) -> R) -> Unit
+pub fn Router::use_mid(Self, Middleware) -> Unit
+pub fn Router::with_openrpc_discover(Self, ServiceInfo, specs? : Map[String, MethodSpec]) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServiceDoc {
+  openrpc : String
+  info : ServiceInfo
+  methods : Array[MethodSpec]
+}
+pub fn ServiceDoc::equal(Self, Self) -> Bool
+pub fn ServiceDoc::new(ServiceInfo, methods? : Array[MethodSpec], openrpc? : String) -> Self
+pub fn ServiceDoc::not_equal(Self, Self) -> Bool
+pub fn ServiceDoc::to_json(Self) -> @json.Json
+pub fn ServiceDoc::to_repr(Self) -> @debug.Repr
+pub impl @json.ToJson for ServiceDoc
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServiceInfo {
+  title : String
+  version : String
+  description : String?
+}
+pub fn ServiceInfo::equal(Self, Self) -> Bool
+pub fn ServiceInfo::new(String, String, description? : String) -> Self
+pub fn ServiceInfo::not_equal(Self, Self) -> Bool
+pub fn ServiceInfo::to_json(Self) -> @json.Json
+pub fn ServiceInfo::to_repr(Self) -> @debug.Repr
+pub impl @json.ToJson for ServiceInfo
+
+type Session
+pub fn Session::cancel_inbound(Self, Id) -> Bool
+pub fn Session::cancel_outbound(Self, Id) -> Bool
+pub fn Session::complete_inbound(Self, Id, @json.Json) -> Message?
+pub fn Session::fail_inbound(Self, Id, Failure) -> Message?
+pub fn Session::feed_text(Self, StringView, now_ms? : Int64) -> Array[SessionEvent]
+pub fn Session::in_flight_inbound(Self) -> Int32
+pub fn Session::in_flight_outbound(Self) -> Int32
+pub fn Session::new(limits? : Limits) -> Self
+pub fn Session::poll_timeouts(Self, now_ms~ : Int64) -> Array[(Id, Failed)]
+pub fn Session::send_call(Self, String, params? : @json.Json, now_ms? : Int64, timeout_ms? : Int32?) -> (Id, Message) raise Failed
+pub fn Session::send_notice(Self, String, params? : @json.Json) -> Message
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SessionEvent {
+  InboundCall(id~ : Id, name~ : String, params~ : @json.Json?)
+  InboundNotice(name~ : String, params~ : @json.Json?)
+  OutboundReply(id~ : Id, name~ : String, result~ : @json.Json)
+  OutboundRefusal(id~ : Id, name~ : String, failure~ : Failure)
+  OutboundTimeout(id~ : Id, name~ : String, limit~ : Int32)
+  SendMessage(Message)
+  DuplicateInbound(id~ : Id)
+}
+pub fn SessionEvent::equal(Self, Self) -> Bool
+pub fn SessionEvent::not_equal(Self, Self) -> Bool
+pub fn SessionEvent::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StubSpec {
+  fn_name : String
+  rpc_name : String
+  param_type : String
+  result_type : String
+  is_notice : Bool
+}
+pub fn StubSpec::equal(Self, Self) -> Bool
+pub fn StubSpec::new(String, String, param_type? : String, result_type? : String, is_notice? : Bool) -> Self
+pub fn StubSpec::not_equal(Self, Self) -> Bool
+pub fn StubSpec::to_repr(Self) -> @debug.Repr
+
+pub struct Subscription[T] {
+  cap : Int32
+  policy : Backpressure
+  items : Array[T?]
+  mut head : Int32
+  mut count : Int32
+  mut dropped_count : Int64
+  mut closed : Bool
+}
+pub fn[T] Subscription::capacity(Self[T]) -> Int32
+pub fn[T] Subscription::close(Self[T]) -> Unit
+pub fn[T] Subscription::drain(Self[T], max? : Int32) -> Array[T]
+pub fn[T] Subscription::dropped(Self[T]) -> Int64
+pub fn[T] Subscription::is_closed(Self[T]) -> Bool
+pub fn[T] Subscription::length(Self[T]) -> Int32
+pub fn[T] Subscription::new(cap? : Int32, policy? : Backpressure) -> Self[T]
+pub fn[T] Subscription::push(Self[T], T) -> Bool
+pub fn[T] Subscription::try_next(Self[T]) -> T?
+
+pub struct SubscriptionHub {
+  streams : Map[String, Subscription[@json.Json]]
+}
+pub fn SubscriptionHub::active(Self) -> Int32
+pub fn SubscriptionHub::new() -> Self
+pub fn SubscriptionHub::open(Self, String, cap? : Int32, policy? : Backpressure) -> Subscription[@json.Json]
+pub fn SubscriptionHub::publish(Self, String, @json.Json) -> Bool
+pub fn SubscriptionHub::unsubscribe(Self, String) -> Bool
+
 // Type aliases
 
 // Traits
+pub(open) trait Caller {
+  async fn call(Self, String, @json.Json?) -> @json.Json
+  async fn notify(Self, String, @json.Json?) -> Unit
+}
+
+pub(open) trait Handler {
+  async fn handle(Self, RequestCtx, @json.Json?) -> @json.Json
+}

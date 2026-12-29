@@ -2,7 +2,17 @@
 package "moonbitstack/moonjrpc/laws"
 
 // Values
+pub fn advance_frame_cursor(Int32, Int32, Int32) -> Int32
+
+pub fn batch_reply_bound(Int32, Int32, Int32) -> Int32
+
+pub fn cancel_idempotent(Bool) -> Bool
+
 pub fn clamp_batch_limit(Int32) -> Int32
+
+pub fn inflight_slot_acquire(Int32, Int32) -> Int32
+
+pub fn next_request_id(Int32) -> Int32
 
 pub fn remaining_frame_budget(Int32, Int32) -> Int32
 

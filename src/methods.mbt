@@ -177,7 +177,7 @@ pub async fn Methods::body(
   text : StringView,
   batch~ : Bool = true,
 ) -> String? {
-  let json = @moonjson.loads(text, @moonjson.strict) catch {
+  let json = @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => return Some(@moonjson.dumps(Message::unreadable().to_json()))
   }
   match json {

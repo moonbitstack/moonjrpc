@@ -28,30 +28,232 @@
 <main class="wrap reader">
   <nav class="side" aria-label="Reference">
 <div class="pk">moonjrpc</div>
+<a href="#moonjrpc-backpressure">Backpressure</a>
+<a href="#moonjrpc-caller">Caller</a>
+<a href="#moonjrpc-canceldialect">CancelDialect</a>
+<a href="#moonjrpc-canceltoken">CancelToken</a>
+<a href="#moonjrpc-deframer">Deframer</a>
+<a href="#moonjrpc-errorspec">ErrorSpec</a>
 <a href="#moonjrpc-failed">Failed</a>
 <a href="#moonjrpc-failure">Failure</a>
+<a href="#moonjrpc-framemode">FrameMode</a>
+<a href="#moonjrpc-handler">Handler</a>
 <a href="#moonjrpc-id">Id</a>
+<a href="#moonjrpc-limits">Limits</a>
 <a href="#moonjrpc-message">Message</a>
 <a href="#moonjrpc-methods">Methods</a>
+<a href="#moonjrpc-methodspec">MethodSpec</a>
+<a href="#moonjrpc-middleware">Middleware</a>
+<a href="#moonjrpc-progressevent">ProgressEvent</a>
+<a href="#moonjrpc-progresshub">ProgressHub</a>
+<a href="#moonjrpc-progresssender">ProgressSender</a>
+<a href="#moonjrpc-progresstoken">ProgressToken</a>
+<a href="#moonjrpc-requestctx">RequestCtx</a>
+<a href="#moonjrpc-router">Router</a>
+<a href="#moonjrpc-servicedoc">ServiceDoc</a>
+<a href="#moonjrpc-serviceinfo">ServiceInfo</a>
+<a href="#moonjrpc-session">Session</a>
+<a href="#moonjrpc-sessionevent">SessionEvent</a>
+<a href="#moonjrpc-stubspec">StubSpec</a>
+<a href="#moonjrpc-subscription">Subscription</a>
+<a href="#moonjrpc-subscriptionhub">SubscriptionHub</a>
+<a href="#moonjrpc-chain">chain</a>
+<a href="#moonjrpc-default_max_batch_size">default_max_batch_size</a>
+<a href="#moonjrpc-default_max_frame_bytes">default_max_frame_bytes</a>
+<a href="#moonjrpc-default_max_in_flight_inbound">default_max_in_flight_inbound</a>
+<a href="#moonjrpc-default_max_in_flight_outbound">default_max_in_flight_outbound</a>
+<a href="#moonjrpc-default_timeout_ms">default_timeout_ms</a>
+<a href="#moonjrpc-encode_frame">encode_frame</a>
+<a href="#moonjrpc-error_class_of_code">error_class_of_code</a>
 <a href="#moonjrpc-fail">fail</a>
+<a href="#moonjrpc-fn_handler">fn_handler</a>
 <a href="#moonjrpc-internal_error">internal_error</a>
 <a href="#moonjrpc-invalid_params">invalid_params</a>
 <a href="#moonjrpc-invalid_request">invalid_request</a>
 <a href="#moonjrpc-method_not_found">method_not_found</a>
+<a href="#moonjrpc-noop_caller">noop_caller</a>
+<a href="#moonjrpc-parse_content_length">parse_content_length</a>
 <a href="#moonjrpc-parse_error">parse_error</a>
+<a href="#moonjrpc-parse_progress">parse_progress</a>
+<a href="#moonjrpc-progress_notice">progress_notice</a>
+<a href="#moonjrpc-progress_token_of">progress_token_of</a>
+<a href="#moonjrpc-render_stub">render_stub</a>
+<a href="#moonjrpc-request_cancelled">request_cancelled</a>
+<a href="#moonjrpc-server_busy">server_busy</a>
+<a href="#moonjrpc-with_auth">with_auth</a>
+<a href="#moonjrpc-with_bulkhead">with_bulkhead</a>
+<a href="#moonjrpc-with_hook">with_hook</a>
+<a href="#moonjrpc-with_recover">with_recover</a>
+<a href="#moonjrpc-with_timeout">with_timeout</a>
 <div class="pk">moonjrpc/peer</div>
+<a href="#moonjrpc-peer-callhandle">CallHandle</a>
 <a href="#moonjrpc-peer-frames">Frames</a>
 <a href="#moonjrpc-peer-peer">Peer</a>
 <a href="#moonjrpc-peer-content_length">content_length</a>
 <a href="#moonjrpc-peer-limit">limit</a>
 <a href="#moonjrpc-peer-lines">lines</a>
+<a href="#moonjrpc-peer-memory_pair">memory_pair</a>
+<a href="#moonjrpc-peer-packet">packet</a>
+<a href="#moonjrpc-peer-tap">tap</a>
 <a href="#moonjrpc-peer-timeout_ms">timeout_ms</a>
   </nav>
   <article class="article">
     <h1>API</h1>
-    <p>Version 0.3.2. Every public type, function and value, from the sources.</p>
+    <p>Version 0.4.0. Every public type, function and value, from the sources.</p>
 <h2 id="moonjrpc-top">moonjrpc</h2>
 <p>Messages and the method table. No I/O.</p>
+<section class="item" id="moonjrpc-backpressure">
+<h3><span class="kind">enum</span><a href="#moonjrpc-backpressure">Backpressure</a></h3>
+<pre><code class="mbt">pub(all) enum Backpressure {
+  DropOldest
+  DropNewest
+}</code></pre>
+<p>Backpressure policy for bounded <code>Subscription[T]</code> ring buffers.</p>
+</section>
+<section class="item" id="moonjrpc-caller">
+<h3><span class="kind">trait</span><a href="#moonjrpc-caller">Caller</a></h3>
+<pre><code class="mbt">pub(open) trait Caller {
+  async fn call(Self, String, Json?) -&gt; Json
+  async fn notify(Self, String, Json?) -&gt; Unit
+}</code></pre>
+<p>Reverse-call capability injected into <code>RequestCtx</code> so an inbound handler can invoke methods or emit notifications back to the remote peer without deadlocks.</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect">
+<h3><span class="kind">struct</span><a href="#moonjrpc-canceldialect">CancelDialect</a></h3>
+<pre><code class="mbt">pub(all) struct CancelDialect {
+  method_name : String
+  id_field : String
+  reason_field : String?
+  error_code : Int32
+}</code></pre>
+<p>Pluggable cancellation notification dialect unifying LSP (<code>$/cancelRequest</code>), MCP (<code>notifications/cancelled</code>), ACP (<code>session/cancel</code>), and custom protocols.</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-lsp">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-lsp">CancelDialect::lsp</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::lsp() -&gt; CancelDialect</code></pre>
+<p>LSP 3.17 cancellation dialect (<code>$/cancelRequest</code>, param <code>id</code>, error code <code>-32800</code>).</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-mcp">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-mcp">CancelDialect::mcp</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::mcp() -&gt; CancelDialect</code></pre>
+<p>MCP cancellation dialect (<code>notifications/cancelled</code>, params <code>requestId</code>/<code>reason</code>).</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-acp">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-acp">CancelDialect::acp</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::acp() -&gt; CancelDialect</code></pre>
+<p>ACP cancellation dialect (<code>session/cancel</code>, param <code>sessionId</code>).</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-custom">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-custom">CancelDialect::custom</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::custom(method_name : String, id_field~ : String = "id", reason_field? : String, error_code~ : Int32 = request_cancelled) -&gt; CancelDialect</code></pre>
+<p>Construct a custom cancellation dialect for any upper-layer JSON-RPC protocol.</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-cancel_message">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-cancel_message">CancelDialect::cancel_message</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::cancel_message(self : CancelDialect, id : Id, reason? : String) -&gt; Message</code></pre>
+<p>Build the cancellation <code>Notice</code> message for <code>id</code> using this dialect.</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-match_cancel">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-match_cancel">CancelDialect::match_cancel</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::match_cancel(self : CancelDialect, message : Message) -&gt; (Id, String?)?</code></pre>
+<p>Inspect <code>message</code> and extract <code>(target_id, optional_reason)</code> if it matches this cancellation dialect.</p>
+</section>
+<section class="item" id="moonjrpc-canceldialect-failure">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceldialect-failure">CancelDialect::failure</a></h3>
+<pre><code class="mbt">pub fn CancelDialect::failure(self : CancelDialect, reason? : String) -&gt; Failure</code></pre>
+<p>Build a cancellation refusal <code>Failure</code> using this dialect's error code.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken">
+<h3><span class="kind">struct</span><a href="#moonjrpc-canceltoken">CancelToken</a></h3>
+<pre><code class="mbt">pub struct CancelToken {
+  mut cancelled : Bool
+  mut reason : String?
+  hooks : Array[() -&gt; Unit]
+}</code></pre>
+<p>Cooperative cancellation token passed into handlers and attached to outbound calls. Cancellation is strictly monotonic and idempotent: once cancelled, it stays cancelled.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceltoken-new">CancelToken::new</a></h3>
+<pre><code class="mbt">pub fn CancelToken::new() -&gt; CancelToken</code></pre>
+<p>Create a fresh, uncancelled <code>CancelToken</code>.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken-is_cancelled">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceltoken-is_cancelled">CancelToken::is_cancelled</a></h3>
+<pre><code class="mbt">pub fn CancelToken::is_cancelled(self : CancelToken) -&gt; Bool</code></pre>
+<p>Whether cancellation has been requested.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken-reason">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceltoken-reason">CancelToken::reason</a></h3>
+<pre><code class="mbt">pub fn CancelToken::reason(self : CancelToken) -&gt; String?</code></pre>
+<p>Optional human-readable cancellation reason supplied when cancelling.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken-cancel">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceltoken-cancel">CancelToken::cancel</a></h3>
+<pre><code class="mbt">pub fn CancelToken::cancel(self : CancelToken, reason? : String) -&gt; Unit</code></pre>
+<p>Transition this token to cancelled and invoke registered hooks once. Subsequent calls are no-ops.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken-on_cancel">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceltoken-on_cancel">CancelToken::on_cancel</a></h3>
+<pre><code class="mbt">pub fn CancelToken::on_cancel(self : CancelToken, hook : () -&gt; Unit) -&gt; Unit</code></pre>
+<p>Register a callback invoked when the token is cancelled. If already cancelled, the callback runs immediately.</p>
+</section>
+<section class="item" id="moonjrpc-canceltoken-check">
+<h3><span class="kind">fn</span><a href="#moonjrpc-canceltoken-check">CancelToken::check</a></h3>
+<pre><code class="mbt">pub fn CancelToken::check(self : CancelToken, code~ : Int32 = request_cancelled) -&gt; Unit raise Failed</code></pre>
+<p>Raise <code>Failed(request_cancelled)</code> if this token has been cancelled.</p>
+</section>
+<section class="item" id="moonjrpc-deframer">
+<h3><span class="kind">struct</span><a href="#moonjrpc-deframer">Deframer</a></h3>
+<pre><code class="mbt">pub struct Deframer {
+  mode : FrameMode
+  limit : Int32
+  mut store : FixedArray[Byte]
+  mut start : Int32
+  mut stop : Int32
+  mut searched : Int32
+  mut body_len : Int32?
+}</code></pre>
+<p>Pure Sans-I/O incremental byte deframer. Accepts arbitrary chunk sizes (including 1-byte fragments) and enforces the byte budget before buffering unbounded data.</p>
+</section>
+<section class="item" id="moonjrpc-deframer-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-deframer-new">Deframer::new</a></h3>
+<pre><code class="mbt">pub fn Deframer::new(mode~ : FrameMode = ContentLength, limit~ : Int32 = default_max_frame_bytes) -&gt; Deframer</code></pre>
+<p>Create a new <code>Deframer</code> for <code>mode</code> with a maximum frame size of <code>limit</code> bytes.</p>
+</section>
+<section class="item" id="moonjrpc-deframer-buffered">
+<h3><span class="kind">fn</span><a href="#moonjrpc-deframer-buffered">Deframer::buffered</a></h3>
+<pre><code class="mbt">pub fn Deframer::buffered(self : Deframer) -&gt; Int32</code></pre>
+<p>Number of unread bytes currently buffered inside this deframer.</p>
+</section>
+<section class="item" id="moonjrpc-deframer-reset">
+<h3><span class="kind">fn</span><a href="#moonjrpc-deframer-reset">Deframer::reset</a></h3>
+<pre><code class="mbt">pub fn Deframer::reset(self : Deframer) -&gt; Unit</code></pre>
+<p>Reset buffered state and pending header length.</p>
+</section>
+<section class="item" id="moonjrpc-deframer-push">
+<h3><span class="kind">fn</span><a href="#moonjrpc-deframer-push">Deframer::push</a></h3>
+<pre><code class="mbt">pub fn Deframer::push(self : Deframer, chunk : BytesView) -&gt; Array[String] raise Failed</code></pre>
+<p>Feed <code>chunk</code> into the deframer and return all complete JSON-RPC message texts extracted so far. Raises <code>TooLong</code> immediately if a frame exceeds <code>limit</code>, or <code>Malformed</code> if a <code>Content-Length</code> header block is invalid.</p>
+</section>
+<section class="item" id="moonjrpc-deframer-finish">
+<h3><span class="kind">fn</span><a href="#moonjrpc-deframer-finish">Deframer::finish</a></h3>
+<pre><code class="mbt">pub fn Deframer::finish(self : Deframer) -&gt; Array[String] raise Failed</code></pre>
+<p>Signal end-of-stream and flush any trailing partial frame. For <code>Ndjson</code>, a non-empty trailing line without <code>\n</code> is returned. For <code>ContentLength</code>, leftover incomplete headers or body raise <code>Malformed</code>.</p>
+</section>
+<section class="item" id="moonjrpc-errorspec">
+<h3><span class="kind">struct</span><a href="#moonjrpc-errorspec">ErrorSpec</a></h3>
+<pre><code class="mbt">pub(all) struct ErrorSpec {
+  code : Int32
+  message : String
+  data : Json?
+}</code></pre>
+<p>OpenRPC 1.3 error descriptor.</p>
+</section>
+<section class="item" id="moonjrpc-errorspec-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-errorspec-new">ErrorSpec::new</a></h3>
+<pre><code class="mbt">pub fn ErrorSpec::new(code : Int32, message : String, data? : Json) -&gt; ErrorSpec</code></pre>
+<p>Construct an OpenRPC <code>ErrorSpec</code> descriptor.</p>
+</section>
 <section class="item" id="moonjrpc-failed">
 <h3><span class="kind">suberror</span><a href="#moonjrpc-failed">Failed</a></h3>
 <pre><code class="mbt">pub(all) suberror Failed {
@@ -63,6 +265,11 @@
 }</code></pre>
 <p>What goes wrong with a call. <code>Failed</code> is the other side's error object, and a handler raises it to answer with one. <code>limit~</code> is the bound that was passed and <code>got~</code> what came.</p>
 </section>
+<section class="item" id="moonjrpc-failed-error_class">
+<h3><span class="kind">fn</span><a href="#moonjrpc-failed-error_class">Failed::error_class</a></h3>
+<pre><code class="mbt">pub fn Failed::error_class(self : Failed) -&gt; @moonward.ErrorClass</code></pre>
+<p>Return the <code>@moonward.ErrorClass</code> for a <code>Failed</code> error.</p>
+</section>
 <section class="item" id="moonjrpc-failure">
 <h3><span class="kind">struct</span><a href="#moonjrpc-failure">Failure</a></h3>
 <pre><code class="mbt">pub(all) struct Failure {
@@ -71,6 +278,22 @@
   data : Json?
 }</code></pre>
 <p>The error object of a response.</p>
+</section>
+<section class="item" id="moonjrpc-framemode">
+<h3><span class="kind">enum</span><a href="#moonjrpc-framemode">FrameMode</a></h3>
+<pre><code class="mbt">pub(all) enum FrameMode {
+  ContentLength
+  Ndjson
+  Packet
+}</code></pre>
+<p>Wire framing mode for the pure Sans-I/O <code>Deframer</code> and <code>encode_frame</code>.</p>
+</section>
+<section class="item" id="moonjrpc-handler">
+<h3><span class="kind">trait</span><a href="#moonjrpc-handler">Handler</a></h3>
+<pre><code class="mbt">pub(open) trait Handler {
+  async fn handle(Self, RequestCtx, Json?) -&gt; Json
+}</code></pre>
+<p>Open handler contract: implement this to replace or wrap method dispatch.</p>
 </section>
 <section class="item" id="moonjrpc-id">
 <h3><span class="kind">enum</span><a href="#moonjrpc-id">Id</a></h3>
@@ -90,6 +313,33 @@
 <h3><span class="kind">fn</span><a href="#moonjrpc-id-key">Id::key</a></h3>
 <pre><code class="mbt">pub fn Id::key(self : Id) -&gt; String</code></pre>
 <p>The same text for the same identifier, whichever side wrote it: a map key for matching replies to calls.</p>
+</section>
+<section class="item" id="moonjrpc-limits">
+<h3><span class="kind">struct</span><a href="#moonjrpc-limits">Limits</a></h3>
+<pre><code class="mbt">pub(all) struct Limits {
+  max_frame_bytes : Int32
+  max_batch_size : Int32
+  max_in_flight_inbound : Int32
+  max_in_flight_outbound : Int32
+  timeout_ms : Int32?
+  allow_batch : Bool
+}</code></pre>
+<p>Three-layer merged JSON-RPC transport and session limits (<code>Preset &lt; Config &lt; Flat</code>).</p>
+</section>
+<section class="item" id="moonjrpc-limits-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-limits-new">Limits::new</a></h3>
+<pre><code class="mbt">pub fn Limits::new(max_frame_bytes~ : Int32 = default_max_frame_bytes, max_batch_size~ : Int32 = default_max_batch_size, max_in_flight_inbound~ : Int32 = default_max_in_flight_inbound, max_in_flight_outbound~ : Int32 = default_max_in_flight_outbound, timeout_ms~ : Int32? = Some(default_timeout_ms), allow_batch~ : Bool = true) -&gt; Limits</code></pre>
+<p>Construct a <code>Limits</code> value using safe production defaults for omitted fields.</p>
+</section>
+<section class="item" id="moonjrpc-limits-strict">
+<h3><span class="kind">fn</span><a href="#moonjrpc-limits-strict">Limits::strict</a></h3>
+<pre><code class="mbt">pub fn Limits::strict() -&gt; Limits</code></pre>
+<p>Strict preset suitable for untrusted public endpoints (4 MiB frame, 64 batch, 32 in-flight).</p>
+</section>
+<section class="item" id="moonjrpc-limits-resolve">
+<h3><span class="kind">fn</span><a href="#moonjrpc-limits-resolve">Limits::resolve</a></h3>
+<pre><code class="mbt">pub fn Limits::resolve(config? : Limits, max_frame_bytes? : Int32, max_batch_size? : Int32, max_in_flight_inbound? : Int32, max_in_flight_outbound? : Int32, timeout_ms? : Int32?, allow_batch? : Bool, wins~ : @moonknob.Wins = @moonknob.Wins::Extra, clash~ : @moonknob.OnClash[Limits] = @moonknob.OnClash::Ignore, loc~ : SourceLoc) -&gt; Limits</code></pre>
+<p>Resolve effective <code>Limits</code> with <code>@moonknob</code> precedence (<code>Preset &lt; Config &lt; Flat</code>).</p>
 </section>
 <section class="item" id="moonjrpc-message">
 <h3><span class="kind">enum</span><a href="#moonjrpc-message">Message</a></h3>
@@ -176,10 +426,508 @@
 <pre><code class="mbt">pub async fn Methods::body(self : Methods, text : StringView, batch~ : Bool = true) -&gt; String?</code></pre>
 <p>One body in, one body out, by the specification: text that is not JSON is -32700, a value that is not a message is -32600, an array is a batch, and when nothing needs answering there is nothing to send. <code>batch=false</code> is for protocols that forbid arrays, as ACP does: an array is then -32600.</p>
 </section>
+<section class="item" id="moonjrpc-methodspec">
+<h3><span class="kind">struct</span><a href="#moonjrpc-methodspec">MethodSpec</a></h3>
+<pre><code class="mbt">pub(all) struct MethodSpec {
+  name : String
+  summary : String?
+  params : Array[(String, Json)]
+  result : Json?
+  errors : Array[ErrorSpec]
+}</code></pre>
+<p>OpenRPC 1.3 method descriptor.</p>
+</section>
+<section class="item" id="moonjrpc-methodspec-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-methodspec-new">MethodSpec::new</a></h3>
+<pre><code class="mbt">pub fn MethodSpec::new(name : String, summary? : String, params~ : Array[(String, Json)] = [], result? : Json, errors~ : Array[ErrorSpec] = []) -&gt; MethodSpec</code></pre>
+<p>Construct an OpenRPC <code>MethodSpec</code> descriptor.</p>
+</section>
+<section class="item" id="moonjrpc-middleware">
+<h3><span class="kind">struct</span><a href="#moonjrpc-middleware">Middleware</a></h3>
+<pre><code class="mbt">pub(all) struct Middleware {
+  wrap : (&amp;Handler) -&gt; &amp;Handler
+}</code></pre>
+<p>Kleisli onion middleware transforming a <code>&amp;Handler</code> into a wrapped <code>&amp;Handler</code>. The first middleware in a <code>chain</code> runs outermost (before inner layers on entry, after inner layers on exit).</p>
+</section>
+<section class="item" id="moonjrpc-middleware-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-middleware-new">Middleware::new</a></h3>
+<pre><code class="mbt">pub fn Middleware::new(wrap : (&amp;Handler) -&gt; &amp;Handler) -&gt; Middleware</code></pre>
+<p>Construct a <code>Middleware</code> from a wrapper function <code>(&amp;Handler) -&gt; &amp;Handler</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progressevent">
+<h3><span class="kind">struct</span><a href="#moonjrpc-progressevent">ProgressEvent</a></h3>
+<pre><code class="mbt">pub(all) struct ProgressEvent {
+  token : ProgressToken
+  value : Json
+}</code></pre>
+<p>A decoded LSP-style <code>$/progress</code> notification payload.</p>
+</section>
+<section class="item" id="moonjrpc-progresshub">
+<h3><span class="kind">struct</span><a href="#moonjrpc-progresshub">ProgressHub</a></h3>
+<pre><code class="mbt">pub struct ProgressHub {
+  listeners : Map[String, (Json) -&gt; Unit]
+}</code></pre>
+<p>Registry routing incoming <code>$/progress</code> events to per-token callbacks.</p>
+</section>
+<section class="item" id="moonjrpc-progresshub-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresshub-new">ProgressHub::new</a></h3>
+<pre><code class="mbt">pub fn ProgressHub::new() -&gt; ProgressHub</code></pre>
+<p>Create an empty <code>ProgressHub</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progresshub-watch">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresshub-watch">ProgressHub::watch</a></h3>
+<pre><code class="mbt">pub fn ProgressHub::watch(self : ProgressHub, token : ProgressToken, on_progress : (Json) -&gt; Unit) -&gt; Unit</code></pre>
+<p>Register a callback for progress notifications matching <code>token</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progresshub-unwatch">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresshub-unwatch">ProgressHub::unwatch</a></h3>
+<pre><code class="mbt">pub fn ProgressHub::unwatch(self : ProgressHub, token : ProgressToken) -&gt; Unit</code></pre>
+<p>Remove the callback registered for <code>token</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progresshub-dispatch">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresshub-dispatch">ProgressHub::dispatch</a></h3>
+<pre><code class="mbt">pub fn ProgressHub::dispatch(self : ProgressHub, event : ProgressEvent) -&gt; Bool</code></pre>
+<p>Dispatch a <code>ProgressEvent</code> to its registered callback. Returns <code>true</code> if a listener was found.</p>
+</section>
+<section class="item" id="moonjrpc-progresssender">
+<h3><span class="kind">struct</span><a href="#moonjrpc-progresssender">ProgressSender</a></h3>
+<pre><code class="mbt">pub struct ProgressSender {
+  token : ProgressToken?
+  emit : (ProgressToken, Json) -&gt; Unit
+}</code></pre>
+<p>Handle passed inside <code>RequestCtx</code> allowing handlers to emit incremental progress updates.</p>
+</section>
+<section class="item" id="moonjrpc-progresssender-noop">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresssender-noop">ProgressSender::noop</a></h3>
+<pre><code class="mbt">pub fn ProgressSender::noop() -&gt; ProgressSender</code></pre>
+<p>Construct a no-op <code>ProgressSender</code> when no progress token was supplied.</p>
+</section>
+<section class="item" id="moonjrpc-progresssender-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresssender-new">ProgressSender::new</a></h3>
+<pre><code class="mbt">pub fn ProgressSender::new(token : ProgressToken, emit : (ProgressToken, Json) -&gt; Unit) -&gt; ProgressSender</code></pre>
+<p>Construct a <code>ProgressSender</code> bound to <code>token</code> and callback <code>emit</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progresssender-is_active">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresssender-is_active">ProgressSender::is_active</a></h3>
+<pre><code class="mbt">pub fn ProgressSender::is_active(self : ProgressSender) -&gt; Bool</code></pre>
+<p>Whether this sender is bound to an active <code>ProgressToken</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progresssender-send">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresssender-send">ProgressSender::send</a></h3>
+<pre><code class="mbt">pub fn ProgressSender::send(self : ProgressSender, value : Json) -&gt; Unit</code></pre>
+<p>Emit one progress payload if a token is attached.</p>
+</section>
+<section class="item" id="moonjrpc-progresstoken">
+<h3><span class="kind">enum</span><a href="#moonjrpc-progresstoken">ProgressToken</a></h3>
+<pre><code class="mbt">pub(all) enum ProgressToken {
+  Num(Int64)
+  Text(String)
+}</code></pre>
+<p>Progress token identifying a streaming <code>$/progress</code> notification stream (integer or string).</p>
+</section>
+<section class="item" id="moonjrpc-progresstoken-key">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progresstoken-key">ProgressToken::key</a></h3>
+<pre><code class="mbt">pub fn ProgressToken::key(self : ProgressToken) -&gt; String</code></pre>
+<p>Canonical map key for correlating progress notifications to subscribers.</p>
+</section>
+<section class="item" id="moonjrpc-requestctx">
+<h3><span class="kind">struct</span><a href="#moonjrpc-requestctx">RequestCtx</a></h3>
+<pre><code class="mbt">pub struct RequestCtx {
+  id : Id
+  name : String
+  cancel : CancelToken
+  progress : ProgressSender
+  caller : &amp;Caller
+  meta : Map[String, Json]
+}</code></pre>
+<p>Per-request execution context handed to every <code>Handler</code>.</p>
+</section>
+<section class="item" id="moonjrpc-requestctx-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-requestctx-new">RequestCtx::new</a></h3>
+<pre><code class="mbt">pub fn RequestCtx::new(id : Id, name : String, cancel~ : CancelToken = CancelToken::new(), progress~ : ProgressSender = ProgressSender::noop(), caller~ : &amp;Caller = noop_caller(), meta~ : Map[String, Json] = {}) -&gt; RequestCtx</code></pre>
+<p>Construct a <code>RequestCtx</code> with optional cancel token, progress sender, caller, and metadata.</p>
+</section>
+<section class="item" id="moonjrpc-requestctx-get_caller">
+<h3><span class="kind">fn</span><a href="#moonjrpc-requestctx-get_caller">RequestCtx::get_caller</a></h3>
+<pre><code class="mbt">pub fn RequestCtx::get_caller(self : RequestCtx) -&gt; &amp;Caller</code></pre>
+<p>Return the reverse <code>Caller</code> bound to this request.</p>
+</section>
+<section class="item" id="moonjrpc-requestctx-report_progress">
+<h3><span class="kind">fn</span><a href="#moonjrpc-requestctx-report_progress">RequestCtx::report_progress</a></h3>
+<pre><code class="mbt">pub fn RequestCtx::report_progress(self : RequestCtx, value : Json) -&gt; Unit</code></pre>
+<p>Emit an incremental <code>$/progress</code> update if the caller attached a progress token.</p>
+</section>
+<section class="item" id="moonjrpc-requestctx-check_cancelled">
+<h3><span class="kind">fn</span><a href="#moonjrpc-requestctx-check_cancelled">RequestCtx::check_cancelled</a></h3>
+<pre><code class="mbt">pub fn RequestCtx::check_cancelled(self : RequestCtx) -&gt; Unit raise Failed</code></pre>
+<p>Raise <code>Failed(request_cancelled)</code> if the request has been cancelled.</p>
+</section>
+<section class="item" id="moonjrpc-router">
+<h3><span class="kind">struct</span><a href="#moonjrpc-router">Router</a></h3>
+<pre><code class="mbt">pub struct Router {
+  calls : Map[String, &amp;Handler]
+  notices : Map[String, async (Json?) -&gt; Unit]
+  middlewares : Array[Middleware]
+  on_error : ((String, Error) -&gt; Unit)?
+}</code></pre>
+<p>Open, composable JSON-RPC 2.0 router supporting prefix nesting, middleware chains, reverse peer <code>Caller</code> injection, and bidirectional <code>Methods</code> interop.</p>
+</section>
+<section class="item" id="moonjrpc-router-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-new">Router::new</a></h3>
+<pre><code class="mbt">pub fn Router::new(on_error? : (String, Error) -&gt; Unit) -&gt; Router</code></pre>
+<p>Create an empty <code>Router</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-from_methods">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-from_methods">Router::from_methods</a></h3>
+<pre><code class="mbt">pub fn Router::from_methods(methods : Methods) -&gt; Router</code></pre>
+<p>Wrap an existing <code>Methods</code> table as a <code>Router</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-to_methods">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-to_methods">Router::to_methods</a></h3>
+<pre><code class="mbt">pub fn Router::to_methods(self : Router) -&gt; Methods</code></pre>
+<p>Convert this <code>Router</code> into a plain <code>Methods</code> table (using a default <code>RequestCtx</code>).</p>
+</section>
+<section class="item" id="moonjrpc-router-use_mid">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-use_mid">Router::use_mid</a></h3>
+<pre><code class="mbt">pub fn Router::use_mid(self : Router, mid : Middleware) -&gt; Unit</code></pre>
+<p>Attach an onion <code>Middleware</code> applied to all registered request handlers in order.</p>
+</section>
+<section class="item" id="moonjrpc-router-handle">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-handle">Router::handle</a></h3>
+<pre><code class="mbt">pub fn Router::handle(self : Router, name : String, handler : &amp;Handler) -&gt; Unit</code></pre>
+<p>Register an open <code>&amp;Handler</code> for request <code>name</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-call">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-call">Router::call</a></h3>
+<pre><code class="mbt">pub fn Router::call(self : Router, name : String, run : async (RequestCtx, Json?) -&gt; Json) -&gt; Unit</code></pre>
+<p>Register a plain async request handler for <code>name</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-notice">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-notice">Router::notice</a></h3>
+<pre><code class="mbt">pub fn Router::notice(self : Router, name : String, run : async (Json?) -&gt; Unit) -&gt; Unit</code></pre>
+<p>Register a notification handler for <code>name</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-typed">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-typed">Router::typed</a></h3>
+<pre><code class="mbt">pub fn[P : @json.FromJson, R : ToJson] Router::typed(self : Router, name : String, run : async (RequestCtx, P) -&gt; R) -&gt; Unit</code></pre>
+<p>Register a strongly typed request handler decoding <code>P</code> and encoding <code>R</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-has_call">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-has_call">Router::has_call</a></h3>
+<pre><code class="mbt">pub fn Router::has_call(self : Router, name : String) -&gt; Bool</code></pre>
+<p>Whether a request handler named <code>name</code> is registered.</p>
+</section>
+<section class="item" id="moonjrpc-router-has_notice">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-has_notice">Router::has_notice</a></h3>
+<pre><code class="mbt">pub fn Router::has_notice(self : Router, name : String) -&gt; Bool</code></pre>
+<p>Whether a notification handler named <code>name</code> is registered.</p>
+</section>
+<section class="item" id="moonjrpc-router-call_names">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-call_names">Router::call_names</a></h3>
+<pre><code class="mbt">pub fn Router::call_names(self : Router) -&gt; Array[String]</code></pre>
+<p>Registered request method names in sorted deterministic order.</p>
+</section>
+<section class="item" id="moonjrpc-router-notice_names">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-notice_names">Router::notice_names</a></h3>
+<pre><code class="mbt">pub fn Router::notice_names(self : Router) -&gt; Array[String]</code></pre>
+<p>Registered notification method names in sorted deterministic order.</p>
+</section>
+<section class="item" id="moonjrpc-router-remove">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-remove">Router::remove</a></h3>
+<pre><code class="mbt">pub fn Router::remove(self : Router, name : String) -&gt; Bool</code></pre>
+<p>Remove any registered request and/or notification handler named <code>name</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-merge">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-merge">Router::merge</a></h3>
+<pre><code class="mbt">pub fn Router::merge(self : Router, other : Router) -&gt; Unit</code></pre>
+<p>Merge all request and notification handlers from <code>other</code> into <code>self</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-nest">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-nest">Router::nest</a></h3>
+<pre><code class="mbt">pub fn Router::nest(self : Router, prefix : String, sub : Router) -&gt; Unit</code></pre>
+<p>Mount every handler of <code>sub</code> under <code>prefix</code> (e.g. <code>router.nest("workspace/", sub)</code>).</p>
+</section>
+<section class="item" id="moonjrpc-router-dispatch">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-dispatch">Router::dispatch</a></h3>
+<pre><code class="mbt">pub async fn Router::dispatch(self : Router, ctx : RequestCtx, params : Json?) -&gt; Json</code></pre>
+<p>Dispatch a request directly through the router's middleware stack.</p>
+</section>
+<section class="item" id="moonjrpc-router-answer">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-answer">Router::answer</a></h3>
+<pre><code class="mbt">pub async fn Router::answer(self : Router, message : Message, make_ctx~ : (Id, String) -&gt; RequestCtx = fn(id, name)</code></pre>
+<p>Answer a single JSON-RPC <code>Message</code> using an optional <code>RequestCtx</code> factory.</p>
+</section>
+<section class="item" id="moonjrpc-router-body">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-body">Router::body</a></h3>
+<pre><code class="mbt">pub async fn Router::body(self : Router, text : StringView, limits~ : Limits = Limits::new(), make_ctx~ : (Id, String) -&gt; RequestCtx = fn(id, name)</code></pre>
+<p>Process a raw JSON-RPC request body (single or batch) honoring <code>limits</code>.</p>
+</section>
+<section class="item" id="moonjrpc-router-describe">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-describe">Router::describe</a></h3>
+<pre><code class="mbt">pub fn Router::describe(self : Router, info : ServiceInfo, specs~ : Map[String, MethodSpec] = {}) -&gt; ServiceDoc</code></pre>
+<p>Build an OpenRPC 1.3 <code>ServiceDoc</code> describing every registered method on this router.</p>
+</section>
+<section class="item" id="moonjrpc-router-with_openrpc_discover">
+<h3><span class="kind">fn</span><a href="#moonjrpc-router-with_openrpc_discover">Router::with_openrpc_discover</a></h3>
+<pre><code class="mbt">pub fn Router::with_openrpc_discover(self : Router, info : ServiceInfo, specs~ : Map[String, MethodSpec] = {}) -&gt; Unit</code></pre>
+<p>Register the standard OpenRPC 1.3 <code>rpc.discover</code> introspection method on this router.</p>
+</section>
+<section class="item" id="moonjrpc-servicedoc">
+<h3><span class="kind">struct</span><a href="#moonjrpc-servicedoc">ServiceDoc</a></h3>
+<pre><code class="mbt">pub(all) struct ServiceDoc {
+  openrpc : String
+  info : ServiceInfo
+  methods : Array[MethodSpec]
+}</code></pre>
+<p>OpenRPC 1.3 service discovery document returned by <code>rpc.discover</code>.</p>
+</section>
+<section class="item" id="moonjrpc-servicedoc-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-servicedoc-new">ServiceDoc::new</a></h3>
+<pre><code class="mbt">pub fn ServiceDoc::new(info : ServiceInfo, methods~ : Array[MethodSpec] = [], openrpc~ : String = "1.3.2") -&gt; ServiceDoc</code></pre>
+<p>Construct an OpenRPC 1.3 <code>ServiceDoc</code>.</p>
+</section>
+<section class="item" id="moonjrpc-serviceinfo">
+<h3><span class="kind">struct</span><a href="#moonjrpc-serviceinfo">ServiceInfo</a></h3>
+<pre><code class="mbt">pub(all) struct ServiceInfo {
+  title : String
+  version : String
+  description : String?
+}</code></pre>
+<p>OpenRPC 1.3 service metadata (<code>info</code> object).</p>
+</section>
+<section class="item" id="moonjrpc-serviceinfo-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-serviceinfo-new">ServiceInfo::new</a></h3>
+<pre><code class="mbt">pub fn ServiceInfo::new(title : String, version : String, description? : String) -&gt; ServiceInfo</code></pre>
+<p>Construct OpenRPC <code>ServiceInfo</code> metadata.</p>
+</section>
+<section class="item" id="moonjrpc-session">
+<h3><span class="kind">struct</span><a href="#moonjrpc-session">Session</a></h3>
+<pre><code class="mbt">struct Session</code></pre>
+<p>Pure Sans-I/O bidirectional JSON-RPC 2.0 session correlation engine. Zero async runtime, zero ambient clock: callers supply explicit <code>now_ms</code>.</p>
+</section>
+<section class="item" id="moonjrpc-session-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-new">Session::new</a></h3>
+<pre><code class="mbt">pub fn Session::new(limits~ : Limits = Limits::new()) -&gt; Session</code></pre>
+<p>Create a new Sans-I/O <code>Session</code> bounded by <code>limits</code>.</p>
+</section>
+<section class="item" id="moonjrpc-session-in_flight_outbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-in_flight_outbound">Session::in_flight_outbound</a></h3>
+<pre><code class="mbt">pub fn Session::in_flight_outbound(self : Session) -&gt; Int32</code></pre>
+<p>Number of currently awaiting outbound calls.</p>
+</section>
+<section class="item" id="moonjrpc-session-in_flight_inbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-in_flight_inbound">Session::in_flight_inbound</a></h3>
+<pre><code class="mbt">pub fn Session::in_flight_inbound(self : Session) -&gt; Int32</code></pre>
+<p>Number of currently executing inbound calls.</p>
+</section>
+<section class="item" id="moonjrpc-session-send_call">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-send_call">Session::send_call</a></h3>
+<pre><code class="mbt">pub fn Session::send_call(self : Session, name : String, params? : Json, now_ms~ : Int64 = 0L, timeout_ms~ : Int32? = self.limits.timeout_ms) -&gt; (Id, Message) raise Failed</code></pre>
+<p>Allocate an outbound <code>Call</code> message and register it in the pending table. Raises <code>Failed</code> with <code>server_busy</code> (<code>-32000</code>) when <code>max_in_flight_outbound</code> is reached.</p>
+</section>
+<section class="item" id="moonjrpc-session-send_notice">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-send_notice">Session::send_notice</a></h3>
+<pre><code class="mbt">pub fn Session::send_notice(_self : Session, name : String, params? : Json) -&gt; Message</code></pre>
+<p>Build an outbound <code>Notice</code> message (does not consume an id or pending slot).</p>
+</section>
+<section class="item" id="moonjrpc-session-cancel_outbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-cancel_outbound">Session::cancel_outbound</a></h3>
+<pre><code class="mbt">pub fn Session::cancel_outbound(self : Session, id : Id) -&gt; Bool</code></pre>
+<p>Remove and forget an outbound pending call by <code>id</code>. Returns <code>true</code> if the call was still pending.</p>
+</section>
+<section class="item" id="moonjrpc-session-complete_inbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-complete_inbound">Session::complete_inbound</a></h3>
+<pre><code class="mbt">pub fn Session::complete_inbound(self : Session, id : Id, result : Json) -&gt; Message?</code></pre>
+<p>Mark an inbound call completed and build its wire response message. Returns <code>None</code> if <code>id</code> is not currently tracked as an active inbound call.</p>
+</section>
+<section class="item" id="moonjrpc-session-fail_inbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-fail_inbound">Session::fail_inbound</a></h3>
+<pre><code class="mbt">pub fn Session::fail_inbound(self : Session, id : Id, failure : Failure) -&gt; Message?</code></pre>
+<p>Fail an active inbound call with a <code>Failure</code> object. Returns <code>None</code> if <code>id</code> is not currently tracked.</p>
+</section>
+<section class="item" id="moonjrpc-session-cancel_inbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-cancel_inbound">Session::cancel_inbound</a></h3>
+<pre><code class="mbt">pub fn Session::cancel_inbound(self : Session, id : Id) -&gt; Bool</code></pre>
+<p>Cancel an active inbound call by <code>id</code>, returning <code>true</code> if it was active.</p>
+</section>
+<section class="item" id="moonjrpc-session-feed_text">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-feed_text">Session::feed_text</a></h3>
+<pre><code class="mbt">pub fn Session::feed_text(self : Session, text : StringView, now_ms~ : Int64 = 0L) -&gt; Array[SessionEvent]</code></pre>
+<p>Feed raw JSON-RPC wire text into the session state machine. Parses strictly via <code>@moonjson</code>, enforces <code>allow_batch</code> and <code>max_batch_size</code>, correlates replies with pending outbound calls, tracks inbound calls, and produces deterministic <code>SessionEvent</code>s.</p>
+</section>
+<section class="item" id="moonjrpc-session-poll_timeouts">
+<h3><span class="kind">fn</span><a href="#moonjrpc-session-poll_timeouts">Session::poll_timeouts</a></h3>
+<pre><code class="mbt">pub fn Session::poll_timeouts(self : Session, now_ms~ : Int64) -&gt; Array[(Id, Failed)]</code></pre>
+<p>Evict and return all pending outbound calls whose deadline is <code>&lt;= now_ms</code>.</p>
+</section>
+<section class="item" id="moonjrpc-sessionevent">
+<h3><span class="kind">enum</span><a href="#moonjrpc-sessionevent">SessionEvent</a></h3>
+<pre><code class="mbt">pub(all) enum SessionEvent {
+  InboundCall(id~ : Id, name~ : String, params~ : Json?)
+  InboundNotice(name~ : String, params~ : Json?)
+  OutboundReply(id~ : Id, name~ : String, result~ : Json)
+  OutboundRefusal(id~ : Id, name~ : String, failure~ : Failure)
+  OutboundTimeout(id~ : Id, name~ : String, limit~ : Int32)
+  SendMessage(Message)
+  DuplicateInbound(id~ : Id)
+}</code></pre>
+<p>Event emitted by the pure Sans-I/O <code>Session</code> state machine when feeding wire text.</p>
+</section>
+<section class="item" id="moonjrpc-stubspec">
+<h3><span class="kind">struct</span><a href="#moonjrpc-stubspec">StubSpec</a></h3>
+<pre><code class="mbt">pub(all) struct StubSpec {
+  fn_name : String
+  rpc_name : String
+  param_type : String
+  result_type : String
+  is_notice : Bool
+}</code></pre>
+<p>Compile-time <code>#jrpc.method</code> / <code>#jrpc.client</code> stub specification metadata. Consumed by external codegen (e.g. <code>moonast</code>) or <code>render_stub</code> to emit readable <code>.g.mbt</code> client stubs with zero runtime reflection.</p>
+</section>
+<section class="item" id="moonjrpc-stubspec-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-stubspec-new">StubSpec::new</a></h3>
+<pre><code class="mbt">pub fn StubSpec::new(fn_name : String, rpc_name : String, param_type~ : String = "Json", result_type~ : String = "Json", is_notice~ : Bool = false) -&gt; StubSpec</code></pre>
+<p>Construct a <code>StubSpec</code> entry for <code>#jrpc.*</code> client stub generation.</p>
+</section>
+<section class="item" id="moonjrpc-subscription">
+<h3><span class="kind">struct</span><a href="#moonjrpc-subscription">Subscription</a></h3>
+<pre><code class="mbt">pub struct Subscription[T] {
+  cap : Int32
+  policy : Backpressure
+  items : Array[T?]
+  mut head : Int32
+  mut count : Int32
+  mut dropped_count : Int64
+  mut closed : Bool
+}</code></pre>
+<p>Bounded ring-buffer subscription stream for JSON-RPC pub/sub notifications. Protects memory under slow consumers by applying the chosen <code>Backpressure</code> policy.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-new">Subscription::new</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::new(cap~ : Int32 = 64, policy~ : Backpressure = DropOldest) -&gt; Subscription[T]</code></pre>
+<p>Create a new bounded <code>Subscription</code> with capacity <code>cap</code> (clamped to at least 1).</p>
+</section>
+<section class="item" id="moonjrpc-subscription-capacity">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-capacity">Subscription::capacity</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::capacity(self : Subscription[T]) -&gt; Int32</code></pre>
+<p>Maximum number of buffered items this subscription retains.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-length">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-length">Subscription::length</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::length(self : Subscription[T]) -&gt; Int32</code></pre>
+<p>Number of items currently buffered.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-dropped">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-dropped">Subscription::dropped</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::dropped(self : Subscription[T]) -&gt; Int64</code></pre>
+<p>Total number of items dropped due to backpressure.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-is_closed">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-is_closed">Subscription::is_closed</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::is_closed(self : Subscription[T]) -&gt; Bool</code></pre>
+<p>Whether the subscription has been closed.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-close">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-close">Subscription::close</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::close(self : Subscription[T]) -&gt; Unit</code></pre>
+<p>Close the subscription; subsequent <code>push</code> calls return <code>false</code>.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-push">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-push">Subscription::push</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::push(self : Subscription[T], item : T) -&gt; Bool</code></pre>
+<p>Push one item into the ring buffer. Returns <code>true</code> if the item was retained, <code>false</code> if closed or dropped under <code>DropNewest</code>.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-try_next">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-try_next">Subscription::try_next</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::try_next(self : Subscription[T]) -&gt; T?</code></pre>
+<p>Pop the oldest buffered item, or <code>None</code> if empty.</p>
+</section>
+<section class="item" id="moonjrpc-subscription-drain">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscription-drain">Subscription::drain</a></h3>
+<pre><code class="mbt">pub fn[T] Subscription::drain(self : Subscription[T], max~ : Int32 = self.cap) -&gt; Array[T]</code></pre>
+<p>Drain up to <code>max</code> buffered items in FIFO order.</p>
+</section>
+<section class="item" id="moonjrpc-subscriptionhub">
+<h3><span class="kind">struct</span><a href="#moonjrpc-subscriptionhub">SubscriptionHub</a></h3>
+<pre><code class="mbt">pub struct SubscriptionHub {
+  streams : Map[String, Subscription[Json]]
+}</code></pre>
+<p>Hub managing multiple named <code>Subscription[Json]</code> streams keyed by subscription id.</p>
+</section>
+<section class="item" id="moonjrpc-subscriptionhub-new">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscriptionhub-new">SubscriptionHub::new</a></h3>
+<pre><code class="mbt">pub fn SubscriptionHub::new() -&gt; SubscriptionHub</code></pre>
+<p>Create an empty <code>SubscriptionHub</code>.</p>
+</section>
+<section class="item" id="moonjrpc-subscriptionhub-open">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscriptionhub-open">SubscriptionHub::open</a></h3>
+<pre><code class="mbt">pub fn SubscriptionHub::open(self : SubscriptionHub, id : String, cap~ : Int32 = 64, policy~ : Backpressure = DropOldest) -&gt; Subscription[Json]</code></pre>
+<p>Register a new bounded subscription under <code>id</code>.</p>
+</section>
+<section class="item" id="moonjrpc-subscriptionhub-publish">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscriptionhub-publish">SubscriptionHub::publish</a></h3>
+<pre><code class="mbt">pub fn SubscriptionHub::publish(self : SubscriptionHub, id : String, value : Json) -&gt; Bool</code></pre>
+<p>Publish a value to subscription <code>id</code>. Returns <code>false</code> if unknown, closed, or dropped.</p>
+</section>
+<section class="item" id="moonjrpc-subscriptionhub-unsubscribe">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscriptionhub-unsubscribe">SubscriptionHub::unsubscribe</a></h3>
+<pre><code class="mbt">pub fn SubscriptionHub::unsubscribe(self : SubscriptionHub, id : String) -&gt; Bool</code></pre>
+<p>Unsubscribe and close <code>id</code>, preventing stale notifications from leaking.</p>
+</section>
+<section class="item" id="moonjrpc-subscriptionhub-active">
+<h3><span class="kind">fn</span><a href="#moonjrpc-subscriptionhub-active">SubscriptionHub::active</a></h3>
+<pre><code class="mbt">pub fn SubscriptionHub::active(self : SubscriptionHub) -&gt; Int32</code></pre>
+<p>Number of currently active subscriptions.</p>
+</section>
+<section class="item" id="moonjrpc-chain">
+<h3><span class="kind">fn</span><a href="#moonjrpc-chain">chain</a></h3>
+<pre><code class="mbt">pub fn chain(middlewares : Array[Middleware], inner : &amp;Handler) -&gt; &amp;Handler</code></pre>
+<p>Compose an array of middlewares around <code>inner</code> in onion order: <code>chain([outer, inner_mid], handler)</code> executes <code>outer -&gt; inner_mid -&gt; handler</code>.</p>
+</section>
+<section class="item" id="moonjrpc-default_max_batch_size">
+<h3><span class="kind">let</span><a href="#moonjrpc-default_max_batch_size">default_max_batch_size</a></h3>
+<pre><code class="mbt">pub let default_max_batch_size : Int32</code></pre>
+<p>Default maximum number of items accepted in a single JSON-RPC batch array.</p>
+</section>
+<section class="item" id="moonjrpc-default_max_frame_bytes">
+<h3><span class="kind">let</span><a href="#moonjrpc-default_max_frame_bytes">default_max_frame_bytes</a></h3>
+<pre><code class="mbt">pub let default_max_frame_bytes : Int32</code></pre>
+<p>Default maximum frame payload size in bytes (64 MiB).</p>
+</section>
+<section class="item" id="moonjrpc-default_max_in_flight_inbound">
+<h3><span class="kind">let</span><a href="#moonjrpc-default_max_in_flight_inbound">default_max_in_flight_inbound</a></h3>
+<pre><code class="mbt">pub let default_max_in_flight_inbound : Int32</code></pre>
+<p>Default maximum number of concurrent inbound calls accepted by a peer.</p>
+</section>
+<section class="item" id="moonjrpc-default_max_in_flight_outbound">
+<h3><span class="kind">let</span><a href="#moonjrpc-default_max_in_flight_outbound">default_max_in_flight_outbound</a></h3>
+<pre><code class="mbt">pub let default_max_in_flight_outbound : Int32</code></pre>
+<p>Default maximum number of concurrent outbound calls allowed by a peer or session.</p>
+</section>
+<section class="item" id="moonjrpc-default_timeout_ms">
+<h3><span class="kind">let</span><a href="#moonjrpc-default_timeout_ms">default_timeout_ms</a></h3>
+<pre><code class="mbt">pub let default_timeout_ms : Int32</code></pre>
+<p>Default per-call timeout in milliseconds (60 seconds).</p>
+</section>
+<section class="item" id="moonjrpc-encode_frame">
+<h3><span class="kind">fn</span><a href="#moonjrpc-encode_frame">encode_frame</a></h3>
+<pre><code class="mbt">pub fn encode_frame(payload : StringView, mode~ : FrameMode = ContentLength, content_type? : String) -&gt; Bytes</code></pre>
+<p>Encode a single JSON-RPC payload according to <code>mode</code>.</p>
+</section>
+<section class="item" id="moonjrpc-error_class_of_code">
+<h3><span class="kind">fn</span><a href="#moonjrpc-error_class_of_code">error_class_of_code</a></h3>
+<pre><code class="mbt">pub fn error_class_of_code(code : Int32) -&gt; @moonward.ErrorClass</code></pre>
+<p>Map a JSON-RPC 2.0 error code into <code>@moonward.ErrorClass</code>.</p>
+</section>
 <section class="item" id="moonjrpc-fail">
 <h3><span class="kind">fn</span><a href="#moonjrpc-fail">fail</a></h3>
 <pre><code class="mbt">pub fn[T] fail(code : Int32, message : String, data? : Json) -&gt; T raise Failed</code></pre>
 <p>Raise an error object: <code>fail(invalid_params, "no such file")</code>.</p>
+</section>
+<section class="item" id="moonjrpc-fn_handler">
+<h3><span class="kind">fn</span><a href="#moonjrpc-fn_handler">fn_handler</a></h3>
+<pre><code class="mbt">pub fn fn_handler(run : async (RequestCtx, Json?) -&gt; Json) -&gt; &amp;Handler</code></pre>
+<p>Wrap an async function as a <code>&amp;Handler</code>.</p>
 </section>
 <section class="item" id="moonjrpc-internal_error">
 <h3><span class="kind">let</span><a href="#moonjrpc-internal_error">internal_error</a></h3>
@@ -201,13 +949,105 @@
 <pre><code class="mbt">pub let method_not_found : Int32</code></pre>
 <p>Nobody registered that method.</p>
 </section>
+<section class="item" id="moonjrpc-noop_caller">
+<h3><span class="kind">fn</span><a href="#moonjrpc-noop_caller">noop_caller</a></h3>
+<pre><code class="mbt">pub fn noop_caller() -&gt; &amp;Caller</code></pre>
+<p>Create a disconnected <code>Caller</code> that fails calls with <code>Closed</code>.</p>
+</section>
+<section class="item" id="moonjrpc-parse_content_length">
+<h3><span class="kind">fn</span><a href="#moonjrpc-parse_content_length">parse_content_length</a></h3>
+<pre><code class="mbt">pub fn parse_content_length(headers : StringView) -&gt; Int64 raise Failed</code></pre>
+<p>Parse the <code>Content-Length</code> header value from a header block. Header names are matched ASCII case-insensitively; extra headers such as <code>Content-Type</code> are accepted and ignored.</p>
+</section>
 <section class="item" id="moonjrpc-parse_error">
 <h3><span class="kind">let</span><a href="#moonjrpc-parse_error">parse_error</a></h3>
 <pre><code class="mbt">pub let parse_error : Int32</code></pre>
 <p>The text is not JSON.</p>
 </section>
+<section class="item" id="moonjrpc-parse_progress">
+<h3><span class="kind">fn</span><a href="#moonjrpc-parse_progress">parse_progress</a></h3>
+<pre><code class="mbt">pub fn parse_progress(message : Message, method_name~ : String = "$/progress") -&gt; ProgressEvent?</code></pre>
+<p>Extract a <code>ProgressEvent</code> from a <code>$/progress</code> notification message.</p>
+</section>
+<section class="item" id="moonjrpc-progress_notice">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progress_notice">progress_notice</a></h3>
+<pre><code class="mbt">pub fn progress_notice(token : ProgressToken, value : Json, method_name~ : String = "$/progress") -&gt; Message</code></pre>
+<p>Build a <code>$/progress</code> notification <code>Message</code> carrying <code>(token, value)</code>.</p>
+</section>
+<section class="item" id="moonjrpc-progress_token_of">
+<h3><span class="kind">fn</span><a href="#moonjrpc-progress_token_of">progress_token_of</a></h3>
+<pre><code class="mbt">pub fn progress_token_of(value : Json) -&gt; ProgressToken?</code></pre>
+<p>Parse a <code>ProgressToken</code> from JSON.</p>
+</section>
+<section class="item" id="moonjrpc-render_stub">
+<h3><span class="kind">fn</span><a href="#moonjrpc-render_stub">render_stub</a></h3>
+<pre><code class="mbt">pub fn render_stub(client_name : String, specs : Array[StubSpec]) -&gt; String</code></pre>
+<p>Render a readable <code>.g.mbt</code> client stub module for the given <code>StubSpec</code> list.</p>
+</section>
+<section class="item" id="moonjrpc-request_cancelled">
+<h3><span class="kind">let</span><a href="#moonjrpc-request_cancelled">request_cancelled</a></h3>
+<pre><code class="mbt">pub let request_cancelled : Int32</code></pre>
+<p>LSP 3.17 collaborative request cancellation error code (<code>-32800</code>).</p>
+</section>
+<section class="item" id="moonjrpc-server_busy">
+<h3><span class="kind">let</span><a href="#moonjrpc-server_busy">server_busy</a></h3>
+<pre><code class="mbt">pub let server_busy : Int32</code></pre>
+<p>Server busy / backpressure error code (<code>-32000</code>, implementation-defined server error range).</p>
+</section>
+<section class="item" id="moonjrpc-with_auth">
+<h3><span class="kind">fn</span><a href="#moonjrpc-with_auth">with_auth</a></h3>
+<pre><code class="mbt">pub fn with_auth(check : (RequestCtx) -&gt; Bool, code~ : Int32 = -32001, message~ : String = "Unauthorized") -&gt; Middleware</code></pre>
+<p>Authorization gate middleware. Rejects unauthorized calls before reaching inner layers.</p>
+</section>
+<section class="item" id="moonjrpc-with_bulkhead">
+<h3><span class="kind">fn</span><a href="#moonjrpc-with_bulkhead">with_bulkhead</a></h3>
+<pre><code class="mbt">pub fn with_bulkhead(max_in_flight : Int32, on_reject? : (RequestCtx) -&gt; Unit) -&gt; Middleware</code></pre>
+<p>Bulkhead concurrency limiter middleware. Rejects excess concurrent requests immediately with <code>server_busy</code> (<code>-32000</code>).</p>
+</section>
+<section class="item" id="moonjrpc-with_hook">
+<h3><span class="kind">fn</span><a href="#moonjrpc-with_hook">with_hook</a></h3>
+<pre><code class="mbt">pub fn with_hook(clock~ : () -&gt; Int64 = fn() { 0L }, on_start? : (RequestCtx) -&gt; Unit, on_finish? : (RequestCtx, Int64, Error?) -&gt; Unit) -&gt; Middleware</code></pre>
+<p>Observation hook middleware invoking <code>on_start</code> before dispatch and <code>on_finish</code> with elapsed duration and optional error afterward.</p>
+</section>
+<section class="item" id="moonjrpc-with_recover">
+<h3><span class="kind">fn</span><a href="#moonjrpc-with_recover">with_recover</a></h3>
+<pre><code class="mbt">pub fn with_recover(on_error? : (String, Error) -&gt; Unit) -&gt; Middleware</code></pre>
+<p>Exception recovery and redaction middleware. Passes <code>Failed</code> through unchanged; converts any other error into <code>-32603 Internal error</code> with no stack/detail leaked to the caller.</p>
+</section>
+<section class="item" id="moonjrpc-with_timeout">
+<h3><span class="kind">fn</span><a href="#moonjrpc-with_timeout">with_timeout</a></h3>
+<pre><code class="mbt">pub fn with_timeout(limit_ms : Int32, clock~ : () -&gt; Int64) -&gt; Middleware</code></pre>
+<p>Deadline/timeout middleware driven by an injected monotonic clock (<code>now_ms</code>). Rejects requests whose execution exceeds <code>limit_ms</code> with <code>TimedOut</code>.</p>
+</section>
 <h2 id="moonjrpc-peer-top">moonjrpc/peer</h2>
 <p>Two-way calls over any transport, and the two framings.</p>
+<section class="item" id="moonjrpc-peer-callhandle">
+<h3><span class="kind">struct</span><a href="#moonjrpc-peer-callhandle">CallHandle</a></h3>
+<pre><code class="mbt">pub struct CallHandle {
+  peer : Peer
+  id : @moonjrpc.Id
+  name : String
+  queue : @aqueue.Queue[@moonjrpc.Message]
+  timeout_ms : Int32?
+  mut settled : Bool
+}</code></pre>
+<p>Handle to an in-flight outbound call returned by <code>Peer::call_handle</code>, allowing callers to cooperatively cancel the request via the peer's <code>CancelDialect</code>.</p>
+</section>
+<section class="item" id="moonjrpc-peer-callhandle-id">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-callhandle-id">CallHandle::id</a></h3>
+<pre><code class="mbt">pub fn CallHandle::id(self : CallHandle) -&gt; @moonjrpc.Id</code></pre>
+<p>Request identifier assigned to this outbound call.</p>
+</section>
+<section class="item" id="moonjrpc-peer-callhandle-wait">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-callhandle-wait">CallHandle::wait</a></h3>
+<pre><code class="mbt">pub async fn CallHandle::wait(self : CallHandle) -&gt; Json</code></pre>
+<p>Await the remote peer's response for this call.</p>
+</section>
+<section class="item" id="moonjrpc-peer-callhandle-cancel">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-callhandle-cancel">CallHandle::cancel</a></h3>
+<pre><code class="mbt">pub async fn CallHandle::cancel(self : CallHandle, reason? : String) -&gt; Unit</code></pre>
+<p>Send a cancellation notification to the remote peer using the configured <code>CancelDialect</code> and mark this call settled locally with <code>request_cancelled</code>.</p>
+</section>
 <section class="item" id="moonjrpc-peer-frames">
 <h3><span class="kind">trait</span><a href="#moonjrpc-peer-frames">Frames</a></h3>
 <pre><code class="mbt">pub(open) trait Frames {
@@ -223,13 +1063,28 @@
 </section>
 <section class="item" id="moonjrpc-peer-peer-new">
 <h3><span class="kind">fn</span><a href="#moonjrpc-peer-peer-new">Peer::new</a></h3>
-<pre><code class="mbt">pub fn Peer::new(frames : &amp;Frames, methods~ : @moonjrpc.Methods = @moonjrpc.Methods::new(), timeout_ms~ : Int32? = Some(timeout_ms), batch~ : Bool = true) -&gt; Peer</code></pre>
+<pre><code class="mbt">pub fn Peer::new(frames : &amp;Frames, methods~ : @moonjrpc.Methods = @moonjrpc.Methods::new(), router? : @moonjrpc.Router, dialect? : @moonjrpc.CancelDialect, limits? : @moonjrpc.Limits, timeout_ms~ : Int32? = Some(timeout_ms), batch~ : Bool = true) -&gt; Peer</code></pre>
 <p><code>timeout_ms=None</code> waits as long as it takes. <code>batch=false</code> answers an array with -32600, for protocols that forbid batches.</p>
+</section>
+<section class="item" id="moonjrpc-peer-peer-active_inbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-peer-active_inbound">Peer::active_inbound</a></h3>
+<pre><code class="mbt">pub fn Peer::active_inbound(self : Peer) -&gt; Int32</code></pre>
+<p>Number of currently executing inbound calls on this peer.</p>
+</section>
+<section class="item" id="moonjrpc-peer-peer-active_outbound">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-peer-active_outbound">Peer::active_outbound</a></h3>
+<pre><code class="mbt">pub fn Peer::active_outbound(self : Peer) -&gt; Int32</code></pre>
+<p>Number of currently awaiting outbound calls on this peer.</p>
+</section>
+<section class="item" id="moonjrpc-peer-peer-call_handle">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-peer-call_handle">Peer::call_handle</a></h3>
+<pre><code class="mbt">pub async fn Peer::call_handle(self : Peer, name : String, params? : Json, timeout_ms~ : Int32? = self.timeout_ms) -&gt; CallHandle</code></pre>
+<p>Send an outbound call and return a <code>CallHandle</code> that can be awaited or cancelled. Raises <code>Failed(server_busy)</code> if <code>max_in_flight_outbound</code> is exceeded.</p>
 </section>
 <section class="item" id="moonjrpc-peer-peer-call">
 <h3><span class="kind">fn</span><a href="#moonjrpc-peer-peer-call">Peer::call</a></h3>
 <pre><code class="mbt">pub async fn Peer::call(self : Peer, name : String, params? : Json, timeout_ms~ : Int32? = self.timeout_ms) -&gt; Json</code></pre>
-<p>Send a call and wait for its answer. The other side's error object raises <code>Failed</code>; no answer in time raises <code>TimedOut</code>, and the side going away raises <code>Closed</code>. Telling the other side the call was given up on is for the protocol to do: MCP, ACP and LSP each have their own notice for it.</p>
+<p>Send a call and wait for its answer. The other side's error object raises <code>Failed</code>; no answer in time raises <code>TimedOut</code>, and the side going away raises <code>Closed</code>.</p>
 </section>
 <section class="item" id="moonjrpc-peer-peer-notify">
 <h3><span class="kind">fn</span><a href="#moonjrpc-peer-peer-notify">Peer::notify</a></h3>
@@ -255,6 +1110,21 @@
 <h3><span class="kind">fn</span><a href="#moonjrpc-peer-lines">lines</a></h3>
 <pre><code class="mbt">pub fn lines(reader : &amp;@io.Reader, writer : &amp;@io.Writer, limit~ : Int32 = limit) -&gt; &amp;Frames</code></pre>
 <p>One message to a line: the stdio transport of MCP and ACP. Blank lines are skipped, a last line with no newline still counts, and a line over <code>limit</code> bytes raises <code>TooLong</code>.</p>
+</section>
+<section class="item" id="moonjrpc-peer-memory_pair">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-memory_pair">memory_pair</a></h3>
+<pre><code class="mbt">pub fn memory_pair(cap~ : Int32 = 64) -&gt; (&amp;Frames, &amp;Frames)</code></pre>
+<p>Create a deterministic in-memory full-duplex pair of <code>&amp;Frames</code> endpoints for zero-socket unit and integration testing.</p>
+</section>
+<section class="item" id="moonjrpc-peer-packet">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-packet">packet</a></h3>
+<pre><code class="mbt">pub fn packet(recv : async () -&gt; String?, send : async (String) -&gt; Unit, limit~ : Int32 = limit) -&gt; &amp;Frames</code></pre>
+<p>Discrete message-packet adapter for WebSocket, <code>MessagePort</code>, WebRTC DataChannel, or any transport that preserves message boundaries without <code>Content-Length</code> framing.</p>
+</section>
+<section class="item" id="moonjrpc-peer-tap">
+<h3><span class="kind">fn</span><a href="#moonjrpc-peer-tap">tap</a></h3>
+<pre><code class="mbt">pub fn tap(inner : &amp;Frames, on_read? : (String) -&gt; Unit, on_write? : (String) -&gt; Unit) -&gt; &amp;Frames</code></pre>
+<p>Wrap any <code>&amp;Frames</code> transport to observe raw inbound and outbound messages without altering wire behavior.</p>
 </section>
 <section class="item" id="moonjrpc-peer-timeout_ms">
 <h3><span class="kind">let</span><a href="#moonjrpc-peer-timeout_ms">timeout_ms</a></h3>

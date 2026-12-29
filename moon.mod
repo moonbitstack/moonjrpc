@@ -1,6 +1,6 @@
 name = "moonbitstack/moonjrpc"
 
-version = "0.3.2"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -25,6 +25,13 @@ keywords = [
   "vscode-jsonrpc",
   "jsonrpsee",
   "openrpc",
+  "sans-io",
+  "middleware",
+  "pubsub",
+  "streaming",
+  "cancellation",
+  "deframer",
+  "websocket",
 ]
 
 description = "JSON-RPC 2.0 for MoonBit: messages, a method table, two-way calls and framing."
@@ -33,5 +40,7 @@ source = "src"
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonjson@0.7.0",
+  "moonbitstack/moonjson@0.8.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonward@0.5.0",
 }

@@ -1,11 +1,16 @@
-// JSON-RPC 2.0 messages and the method table. No I/O here. https://www.jsonrpc.org/specification
+// JSON-RPC 2.0 messages, Sans-I/O framing/session, router, middleware, cancel, streams and schema.
 
 import {
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
   "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
 }
 
 import {
   "moonbitlang/async",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 } for "test"

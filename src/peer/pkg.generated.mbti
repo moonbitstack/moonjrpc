@@ -2,6 +2,7 @@
 package "moonbitstack/moonjrpc/peer"
 
 import {
+  "moonbitlang/async/aqueue",
   "moonbitlang/async/io",
   "moonbitlang/core/json",
   "moonbitstack/moonjrpc",
@@ -14,14 +15,35 @@ pub let limit : Int32
 
 pub fn lines(&@io.Reader, &@io.Writer, limit? : Int32) -> &Frames
 
+pub fn memory_pair(cap? : Int32) -> (&Frames, &Frames)
+
+pub fn packet(async () -> String?, async (String) -> Unit, limit? : Int32) -> &Frames
+
+pub fn tap(&Frames, on_read? : (String) -> Unit, on_write? : (String) -> Unit) -> &Frames
+
 pub let timeout_ms : Int32
 
 // Errors
 
 // Types and methods
+pub struct CallHandle {
+  peer : Peer
+  id : @moonjrpc.Id
+  name : String
+  queue : @aqueue.Queue[@moonjrpc.Message]
+  timeout_ms : Int32?
+  mut settled : Bool
+}
+pub async fn CallHandle::cancel(Self, reason? : String) -> Unit
+pub fn CallHandle::id(Self) -> @moonjrpc.Id
+pub async fn CallHandle::wait(Self) -> @json.Json
+
 type Peer
+pub fn Peer::active_inbound(Self) -> Int32
+pub fn Peer::active_outbound(Self) -> Int32
 pub async fn Peer::call(Self, String, params? : @json.Json, timeout_ms? : Int32?) -> @json.Json
-pub fn Peer::new(&Frames, methods? : @moonjrpc.Methods, timeout_ms? : Int32?, batch? : Bool) -> Self
+pub async fn Peer::call_handle(Self, String, params? : @json.Json, timeout_ms? : Int32?) -> CallHandle
+pub fn Peer::new(&Frames, methods? : @moonjrpc.Methods, router? : @moonjrpc.Router, dialect? : @moonjrpc.CancelDialect, limits? : @moonjrpc.Limits, timeout_ms? : Int32?, batch? : Bool) -> Self
 pub async fn Peer::notify(Self, String, params? : @json.Json) -> Unit
 pub async fn Peer::run(Self) -> Unit
 

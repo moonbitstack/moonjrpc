@@ -15,7 +15,7 @@ PACKAGES = [
     ("moonjrpc/peer", SRC / "peer", "Two-way calls over any transport, and the two framings."),
 ]
 # Trait methods every type gets from `derive`; listing them per type would bury the rest.
-PLUMBING = {"equal", "not_equal", "to_repr", "to_json", "from_json"}
+PLUMBING = {"equal", "not_equal", "to_repr", "to_json", "from_json", "default", "merge_into"}
 DECL = re.compile(
     r"^(?:pub(?:\((?:all|open)\))?\s+)?(?:async\s+)?(fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait)\s+([A-Za-z_][\w:]*)"
 )

@@ -1,3 +1,7 @@
 predicate valid_batch_limit(n : Int) {
   n >= 1 && n <= 1024
 }
+
+predicate valid_slot(active : Int, limit : Int) {
+  active >= 0 && limit >= 0 && active <= limit
+}
